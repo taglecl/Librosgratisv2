@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creador de Cuentos Mágicos</title>
+    
+    <!-- Estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Iconos -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Fuentes -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap');
+        
+        @media print {
+            @page { size: A4 portrait; margin: 0; }
+            body { margin: 0; padding: 0; background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .no-print { display: none !important; }
+            .print-page { break-after: page; page-break-after: always; width: 210mm; height: 296mm; overflow: hidden; position: relative; }
+        }
+
+        .print-page {
+            width: 210mm; height: 297mm; background: white; margin: 0 auto 2rem auto;
+            position: relative; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        @media screen { .print-page { border: 1px solid #e5e7eb; } }
+
+        .safe-zone { padding: 20mm; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+        .break-text { word-wrap: break-word; overflow-wrap: break-word; hyphens: auto; }
+        img { max-width: 100%; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans">
+    
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const Icon = ({ name, size = 24, className = "" }) => {
+            const iconRef = useRef(null);
+            useEffect(() => {
+                if (window.lucide) window.lucide.createIcons({
+                    icons: { [name]: window.lucide.icons[name] },
+                    nameAttr: 'data-lucide',
+                    attrs: { class: className, width: size, height: size, stroke: "currentColor", "stroke-width": 2 }
+                });
+            }, [name, size, className]);
+            return <i data-lucide={name} ref={iconRef}></i>;
+        };
+
+        const AnchorIcon = (props) => (
+            <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>
+        );
+
+        function App() {
+            const [step, setStep] = useState('form');
+            const [formData, setFormData] = useState({
+                childName: '', childGender: 'o', age: '',
+                companionType: '', companionName: '', theme: 'bosque',
+                missionAction: '', missionArticle: 'el', missionObject: '',
+                dedication: ''
+            });
+            const [book, setBook] = useState(null);
+
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({ ...prev, [name]: value }));
+            };
+
+            // --- MOTOR DE HISTORIA PROCEDURAL (Simula IA) ---
+            const generateStory = () => {
+                const { childName, childGender, age, companionType, companionName, theme, missionAction, missionArticle, missionObject, dedication } = formData;
+                
+                const o_a = childGender === 'a' ? 'a' : 'o'; 
+                const un_una = childGender === 'a' ? 'una' : 'un';
+                const el_la = childGender === 'a' ? 'la' : 'el';
+                const nino_nina = childGender === 'a' ? 'niña' : 'niño';
+                const fullObject = `${missionArticle} ${missionObject}`;
+
+                // Banco de frases aleatorias para variedad
+                const intros = [
+                    `En un reino donde los colores cantan, vivía ${un_una} ${nino_nina} llamad${o_a} ${childName}.`,
+                    `Más allá de las nubes de algodón, ${childName}, de ${age} años, soñaba con aventuras.`,
+                    `Todo comenzó un martes mágico. ${childName} encontró un mapa brillante debajo de su almohada.`
+                ];
+                
+                const meetings = [
+                    `De pronto, un ruido: ¡Puf! Apareció un ${companionType}. "Soy ${companionName}", dijo guiñando un ojo.`,
+                    `Detrás de un arbusto salió un ${companionType} muy elegante. "Saludos, ${childName}. Soy ${companionName}".`,
+                    `Bajando del cielo en una burbuja, llegó ${companionName}, el ${companionType} más sabio del mundo.`
+                ];
+
+                const obstacles = [
+                    `Pero el camino estaba bloqueado por una montaña de gelatina gigante. ¡Imposible cruzar!`,
+                    `¡Oh no! Un río de chocolate muy ancho les impedía pasar. ${childName} no sabía nadar en chocolate.`,
+                    `Un troll dormilón no les dejaba pasar el puente. Roncaba tan fuerte que temblaba el suelo.`
+                ];
+
+                const solutions = [
+                    `"${childName}, usa tu imaginación", dijo ${companionName}. ${childName} pensó en alas y ¡salieron volando!`,
+                    `${childName} recordó que era valiente. Con un salto gigante y mágico, superaron el problema.`,
+                    `${childName} le cantó una canción de cuna al guardián, quien se movió dormido dejándoles pasar.`
+                ];
+
+                // Selección aleatoria
+                const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+                const pages = [
+                    {
+                        title: "El Comienzo",
+                        text: `${rand(intros)} Tenía una misión muy importante en su corazón: ${missionAction.toLowerCase()} ${fullObject}.`,
+                        instruction: `Dibuja a ${childName} preparándose para la aventura.`
+                    },
+                    {
+                        title: "Nuevo Amigo",
+                        text: `${childName} sabía que necesitaba ayuda. ${rand(meetings)} "¿Buscas ${fullObject}? ¡Yo te ayudaré!", exclamó.`,
+                        instruction: `Dibuja al ${companionType} llamado ${companionName}.`
+                    },
+                    {
+                        title: "El Viaje",
+                        text: `Caminaron por valles increíbles. Los árboles saludaban y las piedras brillaban. ${companionName} contaba chistes para animar el camino hacia ${fullObject}.`,
+                        instruction: "Dibuja el paisaje mágico lleno de cosas raras."
+                    },
+                    {
+                        title: "El Problema",
+                        text: `${rand(obstacles)} Parecía que la misión de ${missionAction.toLowerCase()} ${fullObject} iba a terminar aquí.`,
+                        instruction: "Dibuja el obstáculo gigante que les bloquea el paso."
+                    },
+                    {
+                        title: "La Solución",
+                        text: `${rand(solutions)} ¡Lo lograron! El camino estaba libre de nuevo gracias al ingenio de ${childName}.`,
+                        instruction: `Dibuja a ${childName} usando su magia para pasar.`
+                    },
+                    {
+                        title: "¡Éxito!",
+                        text: `¡Allí estaba! ${fullObject} brillaba frente a ellos. ${childName} y ${companionName} bailaron de felicidad. La misión estaba cumplida.`,
+                        instruction: `¡Dibuja el momento en que encuentran ${fullObject}!`
+                    }
+                ];
+
+                const themes = {
+                    bosque: { coverImage: "https://images.unsplash.com/photo-1596277685603-0c3f0b4d445c?q=80&w=2560&auto=format&fit=crop", color: "text-green-900", iconName: "Map" },
+                    espacio: { coverImage: "https://images.unsplash.com/photo-1614728853911-c91807d93425?q=80&w=2560&auto=format&fit=crop", color: "text-indigo-900", iconName: "Rocket" },
+                    fantasia: { coverImage: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=2560&auto=format&fit=crop", color: "text-purple-900", iconName: "Castle" },
+                    oceano: { coverImage: "https://images.unsplash.com/photo-1560215758-c07a3f5b721e?q=80&w=2560&auto=format&fit=crop", color: "text-blue-900", iconName: "Anchor" }
+                };
+
+                return {
+                    title: `La Aventura de ${childName}`,
+                    subtitle: `En busca de ${fullObject}`,
+                    author: childName,
+                    dedication: dedication || `Para ${childName}, héroe de esta historia.`,
+                    style: themes[theme],
+                    pages: pages
+                };
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!formData.childName || !formData.missionObject) { alert("Faltan datos."); return; }
+                setBook(generateStory());
+                setStep('preview');
+                setTimeout(() => window.lucide && window.lucide.createIcons(), 100);
+            };
+
+            const handlePrint = () => window.print();
+
+            return (
+                <div>
+                    {step === 'form' && (
+                        <div className="max-w-4xl mx-auto py-12 px-6 no-print fade-in">
+                            <div className="text-center mb-12">
+                                <h1 className="text-5xl font-['Cinzel'] text-slate-900 mb-4">Fábrica de Cuentos</h1>
+                                <p className="text-lg text-slate-600 font-['Lato']">Crea un libro único para imprimir y colorear.</p>
+                            </div>
+                            <div className="bg-white rounded-xl shadow-2xl overflow-hidden border border-slate-200">
+                                <div className="bg-indigo-900 p-6 text-white flex justify-between items-center">
+                                    <div className="flex gap-3 items-center"><Icon name="sparkles" className="text-yellow-400" /><span className="font-bold uppercase tracking-widest text-sm">Configuración</span></div>
+                                    <span className="text-xs opacity-50">V 9.0 (Auto-Story)</span>
+                                </div>
+                                <form onSubmit={handleSubmit} className="p-8 grid md:grid-cols-2 gap-10">
+                                    <div className="space-y-6">
+                                        <h3 className="text-xl font-bold font-['Playfair_Display'] border-b pb-2 flex gap-2 items-center"><Icon name="user" /> Protagonista</h3>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <input required name="childName" placeholder="Nombre" value={formData.childName} onChange={handleInputChange} className="w-full border-2 border-slate-200 rounded p-2" />
+                                            <input type="number" name="age" placeholder="Edad" value={formData.age} onChange={handleInputChange} className="w-full border-2 border-slate-200 rounded p-2" />
+                                        </div>
+                                        <div className="flex gap-4">
+                                            <label className="flex gap-2 cursor-pointer"><input type="radio" name="childGender" value="o" checked={formData.childGender === 'o'} onChange={handleInputChange}/> Niño</label>
+                                            <label className="flex gap-2 cursor-pointer"><input type="radio" name="childGender" value="a" checked={formData.childGender === 'a'} onChange={handleInputChange}/> Niña</label>
+                                        </div>
+                                        <h3 className="text-xl font-bold font-['Playfair_Display'] border-b pb-2 flex gap-2 items-center pt-4"><Icon name="dog" /> Compañero</h3>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <input required name="companionType" placeholder="Tipo (ej: Dragón)" value={formData.companionType} onChange={handleInputChange} className="w-full border-2 border-slate-200 rounded p-2" />
+                                            <input required name="companionName" placeholder="Nombre" value={formData.companionName} onChange={handleInputChange} className="w-full border-2 border-slate-200 rounded p-2" />
+                                        </div>
+                                    </div>
+                                    <div className="space-y-6">
+                                        <h3 className="text-xl font-bold font-['Playfair_Display'] border-b pb-2 flex gap-2 items-center"><Icon name="wand-2" /> Aventura</h3>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            {['bosque','espacio','fantasia','oceano'].map(t=><button key={t} type="button" onClick={()=>setFormData(p=>({...p,theme:t}))} className={`p-2 border rounded capitalize ${formData.theme===t?'bg-indigo-900 text-white':''}`}>{t}</button>)}
+                                        </div>
+                                        <div className="bg-yellow-50 p-4 rounded border border-yellow-200">
+                                            <label className="block text-xs font-bold uppercase mb-2">Misión</label>
+                                            <div className="flex gap-2 mb-2">
+                                                <input name="missionAction" placeholder="Acción (Verbo)" value={formData.missionAction} onChange={handleInputChange} className="w-1/2 border-b-2 border-yellow-400 bg-transparent px-2" />
+                                                <select name="missionArticle" value={formData.missionArticle} onChange={handleInputChange} className="bg-transparent border-b-2 border-yellow-400"><option value="el">el</option><option value="la">la</option><option value="un">un</option></select>
+                                                <input name="missionObject" placeholder="Objeto" value={formData.missionObject} onChange={handleInputChange} className="w-1/2 border-b-2 border-yellow-400 bg-transparent px-2" />
+                                            </div>
+                                        </div>
+                                        <textarea name="dedication" rows="2" placeholder="Dedicatoria..." value={formData.dedication} onChange={handleInputChange} className="w-full border-2 border-slate-200 rounded p-2" />
+                                        <button type="submit" className="w-full bg-indigo-900 hover:bg-indigo-800 text-white py-4 rounded font-bold shadow-lg flex justify-center gap-2"><Icon name="sparkles" /> Generar Cuento</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+
+                    {step === 'preview' && book && (
+                        <div className="bg-slate-300 min-h-screen py-10 print:bg-white print:py-0 fade-in">
+                            <div className="fixed top-0 w-full bg-white/90 backdrop-blur border-b p-4 flex justify-between items-center z-50 no-print shadow-sm">
+                                <button onClick={() => setStep('form')} className="text-slate-500 font-bold hover:text-slate-900 flex gap-2 items-center text-sm"><Icon name="arrow-right" className="rotate-180" size={16}/> Editar</button>
+                                <button onClick={handlePrint} className="bg-indigo-900 hover:bg-indigo-700 text-white px-6 py-2 rounded-full font-bold flex gap-2 items-center shadow-lg"><Icon name="printer" size={18}/> Imprimir PDF</button>
+                            </div>
+
+                            <div className="max-w-[210mm] mx-auto mt-16 print:mt-0 print:w-full">
+                                {/* PORTADA */}
+                                <div className="print-page bg-slate-900 text-white relative shadow-2xl print:shadow-none mb-8 print:mb-0">
+                                    <div className="absolute inset-0"><img src={book.style.coverImage} className="w-full h-full object-cover opacity-70" /><div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-transparent"></div></div>
+                                    <div className="safe-zone relative z-10 text-center">
+                                        <div className="border-t-4 border-white/50 w-full pt-6"><h2 className="text-sm font-bold tracking-[0.3em] uppercase">Cuento Original</h2></div>
+                                        <div className="my-auto"><h1 className="text-6xl font-['Cinzel'] leading-tight mb-4 drop-shadow-2xl break-text">{book.title}</h1><p className="text-3xl font-['Playfair_Display'] italic text-yellow-200 break-text">{book.subtitle}</p></div>
+                                        <div className="pb-10"><p className="text-xs font-bold tracking-widest uppercase mb-1">Autor</p><p className="text-3xl font-['Cinzel']">{book.author}</p></div>
+                                    </div>
+                                </div>
+
+                                {/* CRÉDITOS */}
+                                <div className="print-page bg-white shadow-2xl print:shadow-none mb-8 print:mb-0 flex flex-col justify-center items-center text-center p-24">
+                                    <div className="max-w-md w-full"><div className="flex justify-center mb-8 text-slate-300"><Icon name="feather" size={40} /></div><p className="font-['Playfair_Display'] text-2xl italic text-slate-700 leading-loose mb-10 break-text">"{book.dedication}"</p><div className="w-16 h-1 bg-slate-200 mx-auto rounded-full"></div><p className="mt-20 text-xs text-slate-400 uppercase tracking-widest">Edición Limitada {new Date().getFullYear()}</p></div>
+                                </div>
+
+                                {/* CAPÍTULOS */}
+                                {book.pages.map((p, i) => (
+                                    <div key={i} className="print-page bg-white shadow-2xl print:shadow-none mb-8 print:mb-0">
+                                        <div className="safe-zone">
+                                            <div className="w-full flex justify-between text-slate-300 font-['Cinzel'] text-xs tracking-widest uppercase border-b pb-4 mb-4"><span className="truncate max-w-[200px]">{book.title}</span><span>Cap {i+1}</span></div>
+                                            <div className="flex-1 flex flex-col justify-center">
+                                                <h3 className={`text-3xl font-['Cinzel'] ${book.style.color} mb-6 w-full`}>{p.title}</h3>
+                                                <p className="text-xl font-['Playfair_Display'] text-slate-800 leading-relaxed mb-8 text-justify"><span className={`float-left text-6xl font-['Cinzel'] ${book.style.color} pr-3 leading-[0.8]`}>{p.text.charAt(0)}</span>{p.text.slice(1)}</p>
+                                                <div className="flex-1 border-2 border-slate-100 bg-slate-50 p-2 rounded-xl relative w-full min-h-[300px]">
+                                                    <div className="h-full border-2 border-dashed border-slate-300 bg-white flex flex-col items-center justify-center p-4 relative overflow-hidden rounded-lg">
+                                                        <div className="absolute top-0 left-0 bg-slate-800 text-white text-[10px] font-bold uppercase tracking-widest px-4 py-1 rounded-br-lg">Tu Turno</div>
+                                                        <div className="text-center z-10 px-4"><div className="flex justify-center mb-2 text-slate-300"><Icon name="pen-tool" size={32} /></div><p className="font-['Lato'] font-bold text-slate-500 text-lg uppercase tracking-wide">{p.instruction}</p></div>
+                                                        <div className="absolute bottom-[-20px] right-[-20px] opacity-10 text-slate-900 rotate-[-15deg]">{book.style.iconName === 'Anchor' ? <AnchorIcon width={180} height={180} /> : <Icon name={book.style.iconName.toLowerCase()} size={180} />}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="w-full pt-4 flex justify-center text-slate-300 font-bold">{i+1}</div>
+                                        </div>
+                                    </div>
+                                ))}
+
+                                {/* FINAL */}
+                                <div className="print-page bg-slate-900 text-slate-300 shadow-2xl print:shadow-none mb-8 print:mb-0 flex flex-col justify-center items-center text-center p-24">
+                                    <div className="max-w-lg border-y border-white/20 py-12"><h2 className="text-4xl font-['Cinzel'] text-white mb-6">Fin</h2><p className="font-['Playfair_Display'] text-lg italic opacity-80 mb-8">"La imaginación es el único mapa que necesitas para explorar lo desconocido."</p><div className="flex justify-center gap-4 opacity-50"><Icon name="star" size={20}/><Icon name="star" size={20}/><Icon name="star" size={20}/></div></div>
+                                    <div className="absolute bottom-16 opacity-40"><p className="text-[10px] uppercase tracking-[0.3em]">Creado por solucionador.cl</p></div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
